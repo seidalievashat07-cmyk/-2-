@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Railway Pro — Пойыздар') }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+        <a href="/#search">
+            {{ tr('Пойыздарды іздеу') }}
+        </a>
+    </nav>
+
+    {% include "_language.html" %}
+</header>
+
+<main class="rail-results">
+
+    <div class="rail-results-heading">
+        <div>
+            <h1>{{ tr('Билет іздеу') }}</h1>
+            <p>
+                {% if from_city and to_city %}{{ tr(from_city) }} → {{ tr(to_city) }}
+                {% elif from_city or to_city %}{{ tr(from_city or to_city) }}{% endif %}
+                {% if date %}<time datetime="{{ date }}">{{ date }}</time>{% endif %}
+            </p>
+        </div>
+
+        <a href="/" class="rail-back">
+            ← <span>
+                {{ tr('Іздеуді өзгерту') }}
+            </span>
+        </a>
+    </div>
+
+    {% if outbound %}<h2>{{ tr("Қайту пойызын таңдаңыз") }}</h2>{% endif %}
+    <form class="search-form" action="/trains" method="get">
+        {% for field, value in [("from_city", from_city), ("to_city", to_city), ("date", date),
+            ("trip", trip), ("return_date", return_date), ("passengers", passengers), ("outbound", outbound)] %}
+            <input type="hidden" name="{{ field }}" value="{{ value }}">
+        {% endfor %}
+        <label>{{ tr("Вагон түрі") }}
+            <select name="carriage">
+                <option value="">{{ tr("Барлығы") }}</option>
+                {% for kind in ["Купе", "Плацкарт", "Отыратын орын"] %}
+                    <option value="{{ kind }}" {% if carriage == kind %}selected{% endif %}>{{ tr(kind) }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>{{ tr("Сұрыптау") }}
+            <select name="sort">
+                {% for key, label in [("departure", "Жөнелу уақыты"), ("price", "Баға"), ("seats", "Бос орындар")] %}
+                    <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ tr(label) }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="search-btn">{{ tr("Қолдану") }}</button>
+    </form>
+
+    {% if trains %}
+
+    <div class="rail-train-list">
+
+        {% for train in trains %}
+
+        <article class="rail-train-card">
+
+            <div class="rail-train-number">
+                <div class="rail-train-icon">🚆</div>
+                <div>
+                    <strong>№{{ train.train_number }}</strong><time datetime="{{ train.train_date }}">{{ train.train_date }}</time>
+                    <span>{{ tr('Пойыз') }}</span>
+                </div>
+            </div>
+
+            <div class="rail-train-schedule">
+
+                <div class="rail-station">
+                    <strong>{{ train.departure_time }}</strong>
+                    <span>{{ tr(train.departure_city) }}</span>
+                </div>
+
+                <div class="rail-route-line">
+                    <span>● ───── 🚆 ───── ●</span>
+                </div>
+
+                <div class="rail-station">
+                    <strong>{{ train.arrival_time }}</strong>
+                    <span>{{ tr(train.arrival_city) }}</span>
+                </div>
+
+            </div>
+
+            <div class="rail-carriage">
+                <span class="rail-info-label">
+                    {{ tr('Вагон түрі') }}
+                </span>
+                <strong>{{ tr(train.carriage_type) }}</strong>
+                <span class="rail-seats">
+                    {{ train.free_seats }}
+                    <span>{{ tr('бос орын') }}</span>
+                </span>
+            </div>
+
+            <div class="rail-train-price">
+                <span class="rail-info-label">
+                    {{ tr('Билет бағасы') }}
+                </span>
+                <strong>{{ "{:,}".format(train.price).replace(",", " ") }} ₸</strong>
+                {% if train.bookable %}<a href="/seats/{{ train.id }}?{{ selection }}"
+                  class="rail-select-btn">
+                  {{ tr('Орын таңдау') }}
+                </a>{% else %}<button class="rail-select-btn" disabled>{{ tr("Қолжетімсіз") }}</button>{% endif %}
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="rail-empty">
+        <h2>{{ tr('Пойыздар табылмады') }}</h2>
+        <p>
+            {{ tr('Басқа бағыт немесе күн таңдап көріңіз.') }}
+        </p>
+    </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

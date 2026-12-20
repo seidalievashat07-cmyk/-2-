@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Railway Pro — Менің билеттерім') }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+
+    <style>
+        .tickets-page {
+            max-width: 1100px;
+            margin: 45px auto 80px;
+            padding: 0 20px;
+        }
+
+        .tickets-page h1 {
+            color: #102c43;
+            margin-bottom: 12px;
+        }
+
+        .tickets-subtitle {
+            color: #718493;
+            margin-bottom: 30px;
+        }
+
+        .tickets-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .my-ticket {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 30px rgba(10,45,70,.08);
+        }
+
+        .my-ticket-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .my-ticket-header h2 {
+            color: #102c43;
+            font-size: 20px;
+        }
+
+        .ticket-status {
+            background: #dff8ec;
+            color: #087552;
+            padding: 8px 13px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .ticket-status.cancelled {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+        .my-ticket-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .my-ticket-details span {
+            display: block;
+            color: #8193a0;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .my-ticket-details strong {
+            color: #102c43;
+        }
+
+        .ticket-view {
+            display: inline-block;
+            padding: 13px 22px;
+            background: #087f82;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .tickets-empty {
+            background: white;
+            padding: 50px 25px;
+            text-align: center;
+            border-radius: 20px;
+            color: #718493;
+        }
+
+        @media (max-width: 650px) {
+            .my-ticket-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .my-ticket-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+    </nav>
+    {% include "_language.html" %}
+</header>
+
+<main class="tickets-page">
+    <h1>{{ tr('Менің билеттерім') }}</h1>
+    <p class="tickets-subtitle">
+        {{ tr('Брондалған билеттеріңізді осы жерден көре аласыз.') }}
+    </p>
+
+    {% if bookings %}
+    <div class="tickets-list">
+        {% for booking in bookings %}
+        <article class="my-ticket">
+            <div class="my-ticket-header">
+                <h2>
+                    {{ tr(booking.departure_city) }}
+                    →
+                    {{ tr(booking.arrival_city) }}
+                </h2>
+                <span class="ticket-status
+                    {% if booking.status == 'cancelled' %}
+                    cancelled
+                    {% endif %}">
+                    {% if booking.status == 'confirmed' and booking.payment_status == 'pending' %}
+                        {{ tr('Төлем күтілуде') }}
+                    {% elif booking.status == 'confirmed' %}
+                        {{ tr('Расталған') }}
+                    {% elif booking.status == 'cancelled' %}
+                        {{ tr('Қайтарылған') }}
+                    {% else %}
+                        {{ booking.status }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="my-ticket-details">
+                <div>
+                    <span>{{ tr('Билет №') }}</span>
+                    <strong>RP-{{ booking.id }}</strong>
+                </div>
+                <div>
+                    <span>{{ tr('Жолаушы') }}</span>
+                    <strong>{{ booking.full_name }}</strong>
+                </div>
+                <div>
+                    <span>{{ tr('Пойыз') }}</span>
+                    <strong>№{{ booking.train_number }}</strong>
+                </div>
+                <div>
+                    <span>{{ tr('Күні') }}</span>
+                    <strong>{{ booking.train_date }}</strong>
+                </div>
+                <div>
+                    <span>{{ tr('Уақыты') }}</span>
+                    <strong>{{ booking.departure_time }}</strong>
+                </div>
+                <div>
+                    <span>{{ tr('Орын') }}</span>
+                    <strong>№{{ booking.seat_number }}</strong>
+                </div>
+            </div>
+
+            <a class="ticket-view"
+               href="/ticket/{{ booking.id }}">
+                {{ tr('Билетті көру') }}
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="tickets-empty">
+        <h2>{{ tr('Әзірге билеттер жоқ') }}</h2>
+        <p>{{ tr('Алдымен пойызды таңдап, билет брондаңыз.') }}</p>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

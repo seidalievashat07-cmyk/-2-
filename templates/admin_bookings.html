@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ tr('Railway Pro | Брондаулар') }}</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #f3f6fa;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #172b4d;
+}
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    padding: 30px 20px;
+    background: #10243a;
+    color: white;
+}
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 45px;
+}
+.logo span { color: #31d0c0; }
+.sidebar a {
+    display: block;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #c8d4e2;
+}
+.sidebar a:hover, .sidebar a.active {
+    background: #1d4354;
+    color: #51e5d3;
+}
+.main { margin-left: 250px; padding: 35px; }
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+h1 { margin: 0; font-size: 30px; }
+.subtitle { color: #8290a3; }
+.admin-badge {
+    background: white;
+    border-radius: 30px;
+    padding: 12px 20px;
+}
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #10243a0a;
+}
+.table-wrap { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th {
+    background: #f4f7fb;
+    text-align: left;
+    color: #8290a3;
+    font-size: 13px;
+}
+th, td {
+    padding: 15px;
+    border-bottom: 1px solid #edf0f4;
+    white-space: nowrap;
+}
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.confirmed {
+    background: #e4f8f2;
+    color: #0b9b79;
+}
+.cancelled {
+    background: #ffe9ec;
+    color: #d54a5b;
+}
+.btn {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 9px;
+    background: #0da99a;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+.btn-danger { background: #e74c5b; }
+.actions { display: flex; gap: 7px; }
+.actions form { margin: 0; }
+.empty {
+    text-align: center;
+    color: #8290a3;
+    padding: 30px;
+}
+@media(max-width:700px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+    .main { margin-left: 0; padding: 20px; }
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+    <script src="/static/js/notifications.js" defer></script>
+</head>
+<body>
+{% include "_language.html" %}
+
+<aside class="sidebar">
+    <div class="logo">🚆 Railway <span>Pro</span></div>
+    <a href="/admin">{{ tr('📊 Басқару панелі') }}</a>
+    <a href="/admin/trains">{{ tr('🚆 Пойыздар') }}</a>
+    <a href="/admin/bookings" class="active">{{ tr('🎫 Брондаулар') }}</a>
+    <a href="/admin/users">{{ tr('👥 Пайдаланушылар') }}</a>
+    <a href="/">{{ tr('🏠 Басты бет') }}</a>
+</aside>
+
+<main class="main">
+    <div class="header">
+        <div>
+            <h1>{{ tr('🎫 Брондауларды басқару') }}</h1>
+            <p class="subtitle">{{ tr('Барлық жолаушылардың билеттері') }}</p>
+        </div>
+        <div class="admin-badge">👤 {{ user.full_name }}</div>
+    </div>
+
+    <section class="panel">
+        <h2>{{ tr('Барлық брондаулар (') }}{{ bookings | length }})</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ tr('Билет №') }}</th>
+                        <th>{{ tr('Жолаушы') }}</th>
+                        <th>{{ tr('Пойыз') }}</th>
+                        <th>{{ tr('Бағыт') }}</th>
+                        <th>{{ tr('Күні') }}</th>
+                        <th>{{ tr('Орын') }}</th>
+                        <th>{{ tr('Бағасы') }}</th>
+                        <th>{{ tr('Күйі') }}</th>
+                        <th>{{ tr('Төлем мәртебесі') }}</th>
+                        <th>{{ tr('Әрекет') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>#{{ booking.id }}</td>
+                        <td>{{ booking.full_name }}</td>
+                        <td>№{{ booking.train_number }}</td>
+                        <td>
+                            {{ tr(booking.departure_city) }}
+                            →
+                            {{ tr(booking.arrival_city) }}
+                        </td>
+                        <td>{{ booking.train_date }}</td>
+                        <td>{{ booking.seat_number }}</td>
+                        <td>{{ booking.price }} ₸</td>
+                        <td>
+                            {% if booking.status == "confirmed" %}
+                            <span class="status confirmed">{{ tr('Расталған') }}</span>
+                            {% elif booking.status == "cancelled" %}
+                            <span class="status cancelled">{{ tr('Болдырылмаған') }}</span>
+                            {% else %}
+                            <span class="status">{{ booking.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ tr({"legacy": "Бұрынғы билет", "succeeded": "DEMO · Төленді",
+                            "failed": "DEMO · Төлем өтпеді", "pending": "Төлем күтілуде"}[booking.payment_status]) }}</td>
+                        <td>
+                            <div class="actions">
+                                {% if booking.status == "confirmed" %}
+                                <form method="post"
+                                      action="/admin/bookings/{{ booking.id }}/cancel"
+                                      onsubmit="return confirm({{ tr('Билетті болдырмайсыз ба?') | tojson | forceescape }})">
+                                    <button class="btn btn-danger" type="submit">
+                                        {{ tr('Болдырмау') }}
+                                    </button>
+                                </form>
+                                {% elif booking.status == "cancelled" %}
+                                <form method="post"
+                                      action="/admin/bookings/{{ booking.id }}/confirm"
+                                      onsubmit="return confirm({{ tr('Билетті қайта растайсыз ба?') | tojson | forceescape }})">
+                                    <button class="btn" type="submit">
+                                        {{ tr('Қайта растау') }}
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="empty">
+                            {{ tr('Әзірге брондаулар жоқ') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

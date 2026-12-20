@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Railway Pro — Басты бет') }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+
+    <style>
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-link {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #087f82;
+            color: white;
+            text-decoration: none;
+            font-size: 22px;
+            transition: .25s ease;
+        }
+
+        .profile-link:hover {
+            background: #0aa6a8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,180,180,.3);
+        }
+
+        .auth-link {
+            padding: 11px 15px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .auth-link:hover {
+            background: #087f82;
+        }
+
+        @media (max-width: 700px) {
+            .header-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+
+        <a href="/#search">
+            {{ tr('Пойыздарды іздеу') }}
+        </a>
+
+        <a href="/my-tickets">
+            {{ tr('Менің билеттерім') }}
+        </a>
+
+        <a href="/notifications">{{ tr('🔔 Хабарландырулар') }}{% if user %} <span class="unread-count" data-unread-count hidden></span>{% endif %}</a>
+        {% if user and user.role == "admin" %}
+            <a href="/admin">{{ tr('Басқару панелі') }}</a>
+        {% endif %}
+    </nav>
+
+    <div class="header-actions">
+
+        {% include "_language.html" %}
+
+        {% if user %}
+            <a href="/profile"
+               class="profile-link"
+               title="{{ tr('Жеке кабинет') }}"
+               aria-label="{{ tr('Жеке кабинет') }}">
+                👤
+            </a>
+        {% else %}
+            <a href="/login"
+               class="auth-link">
+                {{ tr('Кіру') }}
+            </a>
+
+            <a href="/register"
+               class="auth-link">
+                {{ tr('Тіркелу') }}
+            </a>
+
+            <a href="/login"
+               class="profile-link"
+               title="{{ tr('Жеке кабинетке кіру') }}"
+               aria-label="{{ tr('Жеке кабинетке кіру') }}">
+                👤
+            </a>
+        {% endif %}
+
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>
+            {{ tr('Пойыз билеттерін онлайн брондау') }}
+        </h1>
+
+        <p>
+            {{ tr('Қазақстан бойынша сапарыңызды ыңғайлы әрі тез жоспарлаңыз') }}
+        </p>
+    </div>
+</section>
+
+<section class="search-box" id="search">
+    <h2>{{ tr('Билет іздеу') }}</h2>
+
+    <form class="search-form" action="/trains" method="get">
+
+        <div>
+            <label>{{ tr('Қайдан') }}</label>
+            <select name="from_city" required>
+                <option value="">{{ tr("Қаланы таңдаңыз") }}</option>
+                {% for city in cities %}<option value="{{ city }}">{{ tr(city) }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>{{ tr('Қайда') }}</label>
+            <select name="to_city" required>
+                <option value="">{{ tr("Қаланы таңдаңыз") }}</option>
+                {% for city in cities %}<option value="{{ city }}">{{ tr(city) }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>{{ tr('Жол жүру күні') }}</label>
+            <input type="date" name="date" min="{{ today }}" required>
+        </div>
+
+        <div>
+            <label>{{ tr('Жолаушылар') }}</label>
+            <select name="passengers" required>
+                <option value="1">{{ tr('1 жолаушы') }}</option>
+                <option value="2">{{ tr('2 жолаушы') }}</option>
+                <option value="3">{{ tr('3 жолаушы') }}</option>
+                <option value="4">{{ tr('4 жолаушы') }}</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="trip">{{ tr("Сапар түрі") }}</label>
+            <select name="trip" id="trip">
+                <option value="one_way">{{ tr("Бір бағыт") }}</option>
+                <option value="round_trip">{{ tr("Барып-қайту") }}</option>
+            </select>
+        </div>
+        <div id="return-date-field" hidden>
+            <label for="return-date">{{ tr("Қайту күні") }}</label>
+            <input type="date" name="return_date" id="return-date" min="{{ today }}" disabled>
+        </div>
+
+        <button class="search-btn" type="submit">
+            {{ tr('Пойыздарды іздеу') }}
+        </button>
+
+    </form>
+</section>
+
+<section class="features" aria-label="{{ tr('Қалалар') }}">
+    {% for city in cities %}
+        <a class="feature" href="/trains?from_city={{ city | urlencode }}">{{ tr(city) }}</a>
+    {% endfor %}
+</section>
+
+<script src="/static/js/search.js" defer></script>
+<section class="features">
+
+    <div class="feature">
+        <h3>🎫 <span>
+            {{ tr('Онлайн брондау') }}
+        </span></h3>
+        <p>
+            {{ tr('Билеттерді жылдам брондау') }}
+        </p>
+    </div>
+
+    <div class="feature">
+        <h3>🔔 <span>
+            {{ tr('Еске салу') }}
+        </span></h3>
+        <p>
+            {{ tr('24 сағат және 1 сағат бұрын') }}
+        </p>
+    </div>
+
+    <div class="feature">
+        <h3>📱 <span>
+            {{ tr('Электрондық билет') }}
+        </span></h3>
+        <p>
+            {{ tr('QR-код арқылы билет алу') }}
+        </p>
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 Railway Pro</p>
+</footer>
+
+</body>
+</html>

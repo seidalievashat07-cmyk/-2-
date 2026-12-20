@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Хабарландырулар | Railway Pro') }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f7fa;
+            color: #14283d;
+        }
+
+        header {
+            background: #09233a;
+            color: white;
+            padding: 24px 8%;
+        }
+
+        header a {
+            color: #54dccc;
+            text-decoration: none;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #54dccc;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #788899;
+            margin-bottom: 30px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin: 0;
+        }
+
+        .count {
+            display: inline-block;
+            padding: 5px 11px;
+            margin-left: 8px;
+            border-radius: 20px;
+            background: #0da99a;
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 18px;
+            background: #0da99a;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .btn:hover {
+            background: #078b80;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #e5edf2;
+            box-shadow: 0 5px 20px #10243a09;
+        }
+
+        .notice h2 {
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .notice p {
+            line-height: 1.7;
+            margin: 0 0 14px;
+        }
+
+        .notice small {
+            color: #8493a3;
+        }
+
+        .reminder {
+            border-left: 5px solid #0da99a;
+        }
+
+        .reminder.urgent {
+            border-left-color: #f59e0b;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 7px 12px;
+            margin-bottom: 12px;
+            border-radius: 20px;
+            background: #e2f8f3;
+            color: #078b80;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .urgent .tag {
+            background: #fff1d8;
+            color: #b66a00;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            color: #788899;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .system-title {
+            margin: 35px 0 18px;
+        }
+
+        .permission-status {
+            font-size: 13px;
+            color: #788899;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .toolbar {
+                align-items: flex-start;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="logo">🚆 Railway <span>Pro</span></div>
+        <a href="/">{{ tr('← Басты бет') }}</a>
+    </div>
+{% include "_language.html" %}
+</header>
+
+<main>
+    <h1>{{ tr('🔔 Хабарландырулар') }}</h1>
+
+    <p class="subtitle">
+        {{ tr('Сапарыңыз туралы жеке ескертулер мен жүйе жаңалықтары') }}
+    </p>
+
+    <div class="toolbar">
+        <h2 class="section-title">
+            {{ tr('Менің ескертулерім') }}
+            <span class="count" id="reminder-count">0</span>
+        </h2>
+
+        <button
+            class="btn"
+            id="enable-notifications"
+            type="button"
+        >
+            {{ tr('🔔 Браузер хабарламаларын қосу') }}
+        </button>
+    </div>
+
+    <p class="permission-status" id="permission-status">
+        {{ tr('Браузер хабарламаларының күйі тексерілуде...') }}
+    </p>
+
+    <div id="reminder-list">
+        <div class="empty">
+            {{ tr('Ескертулер жүктелуде...') }}
+        </div>
+    </div>
+
+    <h2 class="section-title system-title">
+        {{ tr('📢 Жүйе жаңалықтары') }}
+    </h2>
+
+    <div class="notice">
+        <h2>{{ tr('🚆 Пойыз билеттерін онлайн брондау') }}</h2>
+        <p>
+            {{ tr('Енді Railway Pro арқылы пойыз бағыттарын қарап, бос орындарды таңдап, билетті онлайн брондай аласыз.') }}
+        </p>
+        <small>{{ tr('Жүйе жаңалығы') }}</small>
+    </div>
+
+    <div class="notice">
+        <h2>{{ tr('🎫 Электронды билет қолжетімді') }}</h2>
+        <p>
+            {{ tr('Брондалған билеттер жеке кабинетте сақталады. Билет ақпаратын QR-код арқылы көруге болады.') }}
+        </p>
+        <small>{{ tr('Қызмет туралы ақпарат') }}</small>
+    </div>
+
+    <div class="notice">
+        <h2>{{ tr('📢 Жолаушыларға ескерту') }}</h2>
+        <p>
+            {{ tr('Пойыз жөнелгенге дейін вокзалға ертерек келіп, жеке куәлігіңіз бен билет деректерін тексеруді ұмытпаңыз.') }}
+        </p>
+        <small>{{ tr('Пайдалы кеңес') }}</small>
+    </div>
+</main>
+
+<script src="/static/js/notifications.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Railway Pro — Тіркелу') }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+    <style>
+        .auth-page {
+            min-height: calc(100vh - 85px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 45px 20px;
+            background: linear-gradient(135deg, #edf7f8, #f7fafc);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 470px;
+            padding: 38px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 50px rgba(10,45,70,.1);
+        }
+        .auth-card h1 {
+            color: #102c43;
+            margin-bottom: 10px;
+        }
+        .auth-subtitle {
+            color: #718493;
+            margin-bottom: 28px;
+        }
+        .auth-field {
+            margin-bottom: 19px;
+        }
+        .auth-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #102c43;
+        }
+        .auth-field input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d7e4eb;
+            border-radius: 12px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+        .auth-field input:focus {
+            outline: 2px solid #087f82;
+            outline-offset: 1px;
+        }
+        .auth-submit {
+            width: 100%;
+            padding: 16px;
+            background: #087f82;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .auth-submit:hover {
+            background: #00696c;
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            color: #718493;
+        }
+        .auth-footer a {
+            color: #087f82;
+            font-weight: 700;
+        }
+        @media(max-width: 550px) {
+            .auth-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+    </nav>
+    {% include "_language.html" %}
+</header>
+
+<main class="auth-page">
+    <section class="auth-card">
+        <h1>{{ tr('Аккаунт ашу') }}</h1>
+        <p class="auth-subtitle">
+            {{ tr('Railway Pro жүйесіне тіркеліңіз.') }}
+        </p>
+
+        <form action="/register" method="post">
+            <input type="hidden" name="next_page" value="{{ next_page | default('/') }}">
+            <div class="auth-field">
+                <label for="full_name">{{ tr('Аты-жөні') }}</label>
+                <input id="full_name" type="text" name="full_name"
+                       minlength="3" maxlength="120"
+                       autocomplete="name" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email"
+                       autocomplete="email" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="phone">{{ tr('Телефон') }}</label>
+                <input id="phone" type="tel" name="phone"
+                       autocomplete="tel" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="password">{{ tr('Құпиясөз') }}</label>
+                <input id="password" type="password" name="password"
+                       minlength="8" maxlength="128"
+                       autocomplete="new-password" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="confirm_password">
+                    {{ tr('Құпиясөзді қайталаңыз') }}
+                </label>
+                <input id="confirm_password" type="password"
+                       name="confirm_password"
+                       minlength="8" maxlength="128"
+                       autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="auth-submit">{{ tr('Тіркелу') }}</button>
+        </form>
+
+        <p class="auth-footer">
+            <span>{{ tr('Аккаунтыңыз бар ма?') }}</span>
+            <a href="/login?next_page={{ next_page | default('/') | urlencode }}">{{ tr('Кіру') }}</a>
+        </p>
+    </section>
+</main>
+
+</body>
+</html>

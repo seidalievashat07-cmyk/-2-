@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Railway Pro | Пойыздарды басқару') }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f6fa;
+            color: #172b4d;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0;
+            width: 250px;
+            height: 100vh;
+            padding: 30px 20px;
+            background: #10243a;
+            color: white;
+        }
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 45px;
+        }
+        .logo span { color: #31d0c0; }
+        .sidebar a {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #c8d4e2;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #1d4354;
+            color: #51e5d3;
+        }
+        .main { margin-left: 250px; padding: 35px; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+        h1 { margin: 0; font-size: 30px; }
+        .subtitle { color: #8290a3; margin-top: 8px; }
+        .admin-badge {
+            background: white;
+            border-radius: 30px;
+            padding: 12px 20px;
+        }
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px #10243a0a;
+            margin-bottom: 25px;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .panel-header h2 { margin: 0; }
+        .btn {
+            display: inline-block;
+            background: #0da99a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { background: #078b80; }
+        .btn-secondary { background: #eaf1f5; color: #24465b; }
+        .btn-danger { background: #e74c5b; }
+        .btn-danger:hover { background: #c93645; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe4ed;
+            border-radius: 10px;
+            font: inherit;
+        }
+        .form-actions { margin-top: 20px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f4f7fb;
+            text-align: left;
+            color: #8290a3;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #edf0f4;
+            white-space: nowrap;
+        }
+        .actions { display: flex; gap: 8px; }
+        .actions form { margin: 0; }
+        .empty { text-align: center; color: #8290a3; }
+        @media(max-width: 1100px) {
+            .form-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media(max-width: 700px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+    <script src="/static/js/notifications.js" defer></script>
+</head>
+<body>
+{% include "_language.html" %}
+    <aside class="sidebar">
+        <div class="logo">🚆 Railway <span>Pro</span></div>
+        <a href="/admin">{{ tr('📊 Басқару панелі') }}</a>
+        <a href="/admin/trains" class="active">{{ tr('🚆 Пойыздар') }}</a>
+        <a href="/admin/bookings">{{ tr('🎫 Брондаулар') }}</a>
+        <a href="/admin/users">{{ tr('👥 Пайдаланушылар') }}</a>
+        <a href="/">{{ tr('🏠 Басты бет') }}</a>
+    </aside>
+
+    <main class="main">
+        <div class="header">
+            <div>
+                <h1>{{ tr('Пойыздарды басқару') }}</h1>
+                <p class="subtitle">{{ tr('Жаңа пойыз қосу және қолданыстағы пойыздарды басқару') }}</p>
+            </div>
+            <div class="admin-badge">👤 {{ user.full_name }}</div>
+        </div>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>{{ tr('➕ Жаңа пойыз қосу') }}</h2>
+            </div>
+
+            <form action="/admin/trains/add" method="post">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>{{ tr('Пойыз нөмірі') }}</label>
+                        <input name="train_number" placeholder="{{ tr('Мысалы: 005') }}" required maxlength="30">
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Қай қаладан') }}</label>
+                        <input name="departure_city" placeholder="{{ tr('Астана') }}" required maxlength="100">
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Қай қалаға') }}</label>
+                        <input name="arrival_city" placeholder="{{ tr('Алматы') }}" required maxlength="100">
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Жүру күні') }}</label>
+                        <input type="date" name="train_date" required>
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Жөнелу уақыты') }}</label>
+                        <input type="time" name="departure_time" required>
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Келу уақыты') }}</label>
+                        <input type="time" name="arrival_time" required>
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Вагон түрі') }}</label>
+                        <select name="carriage_type" required>
+                            <option value="Купе">{{ tr('Купе') }}</option>
+                            <option value="Плацкарт">{{ tr('Плацкарт') }}</option>
+                            <option value="Отыратын орын">{{ tr('Отыратын орын') }}</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Билет бағасы (₸)') }}</label>
+                        <input type="number" name="price" min="1" step="1" required>
+                    </div>
+                    <div class="field">
+                        <label>{{ tr('Орын саны') }}</label>
+                        <input type="number" name="available_seats" min="1" max="200" value="40" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" type="submit">{{ tr('Пойызды сақтау') }}</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>{{ tr('🚆 Барлық пойыздар') }}</h2>
+                <span>{{ tr('Барлығы:') }} {{ trains | length }}</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>{{ tr('Нөмірі') }}</th>
+                            <th>{{ tr('Бағыты') }}</th>
+                            <th>{{ tr('Күні') }}</th>
+                            <th>{{ tr('Уақыты') }}</th>
+                            <th>{{ tr('Вагон') }}</th>
+                            <th>{{ tr('Бағасы') }}</th>
+                            <th>{{ tr('Бос орындар') }}</th>
+                            <th>{{ tr('Әрекеттер') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for train in trains %}
+                        <tr>
+                            <td>{{ train.id }}</td>
+                            <td>{{ train.train_number }}</td>
+                            <td>{{ tr(train.departure_city) }} → {{ tr(train.arrival_city) }}</td>
+                            <td>{{ train.train_date }}</td>
+                            <td>{{ train.departure_time }} – {{ train.arrival_time }}</td>
+                            <td>{{ tr(train.carriage_type) }}</td>
+                            <td>{{ train.price }} ₸</td>
+                            <td>{{ train.free_seats }} / {{ train.available_seats }}</td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary" href="/admin/trains/{{ train.id }}/edit">{{ tr('Өзгерту') }}</a>
+                                    {% if train.archived %}
+                                    <span>{{ tr('Архивте') }}</span>
+                                    {% else %}
+                                    <form action="/admin/trains/{{ train.id }}/delete" method="post"
+                                          onsubmit="return confirm({{ tr('Пойызды архивтейсіз бе?') | tojson | forceescape }})">
+                                        <button class="btn btn-danger" type="submit">{{ tr('Архивтеу') }}</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="empty">{{ tr('Әзірге пойыздар жоқ') }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

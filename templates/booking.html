@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>{{ tr('Railway Pro — Билет брондау') }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+    <script src="/static/js/script.js" defer></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+        <a href="/#search">
+            {{ tr('Пойыздарды іздеу') }}
+        </a>
+    </nav>
+
+    {% include "_language.html" %}
+</header>
+
+<main class="booking-page">
+
+    <h1>
+        {{ tr('Билет брондау') }}
+    </h1>
+
+    <div class="booking-layout">
+
+        <section class="booking-card">
+            <h2>
+                {{ tr('Жолаушы мәліметтері') }}
+            </h2>
+
+            <form action="/book" method="post" data-submit-once="{{ tr('Өңделуде…') }}">
+
+                <input type="hidden" name="train_id" value="{{ train_id }}">
+                <input type="hidden" name="seat_number" value="{{ selection }}">
+                <input type="hidden" name="outbound" value="{{ outbound }}">
+                {% for seat in seats %}
+                <fieldset class="passenger">
+                <legend>{{ tr("Жолаушы") }} {{ loop.index }} · {{ tr("Орын") }} №{{ seat }}</legend>
+                <div class="booking-field">
+                    <label>
+                        {{ tr('Аты-жөні') }}
+                    </label>
+                    <input type="text"
+                           name="full_name"
+                           placeholder="{{ tr('Аты-жөніңіз') }}"
+                           required minlength="3">
+                </div>
+
+                <div class="booking-field">
+                    <label>
+                        {{ tr('ЖСН') }}
+                    </label>
+                    <input type="text"
+                           name="iin"
+                           maxlength="12"
+                           minlength="12"
+                           pattern="[0-9]{12}"
+                           inputmode="numeric"
+                           placeholder="{{ tr('12 сан') }}"
+                           required>
+                </div>
+
+                <div class="booking-field">
+                    <label>
+                        {{ tr('Телефон нөмірі') }}
+                    </label>
+                    <input type="tel"
+                           name="phone"
+                           placeholder="+7 777 123 45 67"
+                           required>
+                </div>
+
+                <div class="booking-field">
+                    <label>Email</label>
+                    <input type="email"
+                           name="email"
+                           placeholder="example@gmail.com"
+                           required>
+                </div>
+
+                </fieldset>
+                {% endfor %}
+                <button class="booking-submit"
+                        type="submit">
+                    {{ tr('Билетті брондау') }}
+                </button>
+
+            </form>
+        </section>
+
+        <aside class="booking-card booking-summary">
+            <h2>
+                {{ tr('Сапар мәліметтері') }}
+            </h2>
+
+            {% for train, numbers in itinerary %}
+            <div class="summary-row"><strong>№{{ train.train_number }} · {{ tr(train.carriage_type) }}</strong></div>
+            <div class="summary-row">{{ tr(train.departure_city) }} → {{ tr(train.arrival_city) }}</div>
+            <div class="summary-row">{{ train.train_date }} {{ train.departure_time }} – {{ train.arrival_time }}</div>
+            <div class="summary-row">{{ tr("Орын") }} №{{ numbers | join(", ") }} · {{ train.price }} ₸</div>
+            {% endfor %}
+            <div class="summary-total"><span>{{ tr("Жалпы баға") }}</span><strong>{{ total }} ₸</strong></div>
+        </aside>
+
+    </div>
+</main>
+
+</body>
+</html>

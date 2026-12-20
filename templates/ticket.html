@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ tr('Railway Pro — Электрондық билет') }}</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+    </nav>
+
+    {% include "_language.html" %}
+</header>
+
+<main class="ticket-page">
+
+    <div class="ticket-success">
+        <div class="success-icon">✓</div>
+
+        <h1>
+            {{ tr('Билет') }} №{{ booking.id }}
+        </h1>
+
+        <p>
+            {% if booking.status == "cancelled" %}{{ tr("Болдырылмаған") }}
+             {% elif booking.payment_status == "pending" %}{{ tr("QR-билет төлемнен кейін қолжетімді.") }}
+             {% else %}{{ tr("Расталған") }}{% endif %}
+        </p>
+    </div>
+
+    <section class="electronic-ticket">
+
+        <div class="ticket-top">
+            <div>
+                <span class="ticket-brand">RAILWAY PRO</span>
+                <p>
+                    {{ tr('Электрондық билет') }}
+                </p>
+            </div>
+
+            <div class="ticket-number">
+                № RP-{{ booking.id }}
+            </div>
+        </div>
+
+        <div class="ticket-route">
+
+            <div class="ticket-city">
+                <span>
+                    {{ tr('Жөнелу') }}
+                </span>
+
+                <h2>{{ tr(booking.departure_city) }}</h2>
+
+                <strong>
+                    {{ booking.departure_time }}
+                </strong>
+            </div>
+
+            <div class="ticket-route-line">
+                🚆
+                <div class="route-dash"></div>
+            </div>
+
+            <div class="ticket-city">
+                <span>
+                    {{ tr('Келу') }}
+                </span>
+
+                <h2>{{ tr(booking.arrival_city) }}</h2>
+
+                <strong>
+                    {{ booking.arrival_time }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="ticket-details">
+
+            <div>
+                <span>
+                    {{ tr('Жолаушы') }}
+                </span>
+                <strong>{{ booking.full_name }}</strong>
+            </div>
+
+            <div>
+                <span>
+                    {{ tr('Пойыз') }}
+                </span>
+                <strong>№{{ booking.train_number }}</strong>
+            </div>
+
+            <div>
+                <span>
+                    {{ tr('Күні') }}
+                </span>
+                <strong>{{ booking.train_date }}</strong>
+            </div>
+
+            <div>
+                <span>
+                    {{ tr('Вагон') }}
+                </span>
+                <strong>{{ tr(booking.carriage_type) }}</strong>
+            </div>
+
+            <div>
+                <span>
+                    {{ tr('Орын') }}
+                </span>
+                <strong>№{{ booking.seat_number }}</strong>
+            </div>
+
+            <div>
+                <span>
+                    {{ tr('Бағасы') }}
+                </span>
+                <strong>{{ booking.price }} ₸</strong>
+            </div>
+
+        </div>
+
+        {% if booking.status == "confirmed" and booking.payment_status != "pending" %}
+        <div class="ticket-bottom">
+
+            <div class="ticket-qr">
+                <img
+                    src="/ticket/{{ booking.id }}/qr"
+                    alt="{{ tr('Билет QR-коды') }}">
+            </div>
+
+            <div class="ticket-qr-text">
+                <h3>
+                    {{ tr('Билет QR-коды') }}
+                </h3>
+
+                <p>
+                    {{ tr('Пойызға отырар кезде QR-кодты көрсетіңіз.') }}
+                </p>
+            </div>
+
+        </div>
+
+        {% endif %}
+    </section>
+
+    <div class="ticket-actions">
+        {% if booking.checkout %}
+        <a class="ticket-home" href="/payment/{{ booking.checkout }}">{{ tr("Төлем тарихы") }}</a>
+        {% endif %}
+        {% if can_cancel %}
+        <form method="post" action="/ticket/{{ booking.id }}/cancel">
+            <button type="submit" class="ticket-home">{{ tr("Брондаудан бас тарту") }}</button>
+        </form>
+        {% endif %}
+        {% if booking.status == "confirmed" and booking.payment_status != "pending" %}
+        <button onclick="window.print()"
+                class="ticket-print">
+            {{ tr('Билетті басып шығару') }}
+        </button>
+
+        {% endif %}
+        <a href="/" class="ticket-home">
+            {{ tr('Басты бетке қайту') }}
+        </a>
+    </div>
+
+</main>
+
+</body>
+</html>

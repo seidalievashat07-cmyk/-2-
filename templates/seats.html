@@ -1,0 +1,781 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ tr('Railway Pro — Орын таңдау') }}</title>
+
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/notifications.js" defer></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f7fb;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #102b45;
+}
+
+.seat-page {
+    max-width: 1450px;
+    margin: 35px auto 80px;
+    padding: 0 22px;
+}
+
+.steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.step {
+    padding: 12px 18px;
+    border-radius: 30px;
+    background: #e8eef3;
+    color: #788b9b;
+    font-weight: 600;
+}
+
+.step.done {
+    background: #e0f7f3;
+    color: #008c83;
+}
+
+.step.current {
+    background: #087f82;
+    color: white;
+}
+
+.train-info {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    background: white;
+    border: 1px solid #dce8ef;
+    border-radius: 20px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 30px #10243a09;
+}
+
+.train-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 95px;
+    height: 85px;
+    background: #e5f6f4;
+    border-radius: 18px;
+    font-size: 45px;
+}
+
+.train-info h1 {
+    margin: 0 0 12px;
+    font-size: 25px;
+}
+
+.train-meta {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    color: #60788b;
+}
+
+.booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 22px;
+    align-items: start;
+}
+
+.main-panel,
+.summary-panel {
+    background: white;
+    border: 1px solid #dce8ef;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 8px 30px #10243a09;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.panel-heading h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.available-count {
+    background: #e0f7f0;
+    color: #007d64;
+    padding: 9px 15px;
+    border-radius: 25px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.carriage-scroll {
+    overflow-x: auto;
+    padding: 12px 3px 20px;
+}
+
+.carriage {
+    min-width: 690px;
+    position: relative;
+    border: 3px solid #1b4b6a;
+    border-radius: 48px;
+    background: #f7fbfd;
+    padding: 25px 22px;
+}
+
+.carriage::before,
+.carriage::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 70px;
+    transform: translateY(-50%);
+    background: #d9e8f0;
+    border: 2px solid #1b4b6a;
+}
+
+.carriage::before {
+    left: -12px;
+    border-radius: 8px 0 0 8px;
+}
+
+.carriage::after {
+    right: -12px;
+    border-radius: 0 8px 8px 0;
+}
+
+.carriage-inner {
+    display: grid;
+    grid-template-columns: 65px minmax(0, 1fr) 65px;
+    gap: 15px;
+    align-items: center;
+}
+
+.carriage-service {
+    text-align: center;
+    font-size: 28px;
+    color: #53738a;
+}
+
+.service-label {
+    display: block;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.seat-area {
+    min-width: 0;
+}
+
+.windows {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+}
+
+.window {
+    height: 9px;
+    flex: 1;
+    background: #a7dff1;
+    border-radius: 0 0 8px 8px;
+    max-width: 100px;
+}
+
+.windows.bottom .window {
+    border-radius: 8px 8px 0 0;
+}
+
+/* ТӨРТ ҚАТАРЛЫ ОРЫН СХЕМАСЫ */
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        var(--seat-columns, 5),
+        minmax(0, 1fr)
+    );
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.seat-button {
+    position: relative;
+    height: 55px;
+    min-width: 0;
+    background: #def7eb;
+    color: #087755;
+    border: 2px solid #19aa79;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.seat-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px #087f8230;
+}
+
+.seat-button.selected {
+    background: #087f82;
+    border-color: #087f82;
+    color: white;
+    box-shadow: 0 0 0 3px #087f8220;
+}
+
+.seat-button.booked {
+    background: #ffe5e5;
+    border-color: #ff7070;
+    color: #d64b4b;
+    cursor: not-allowed;
+}
+
+.seat-button:focus-visible {
+    outline: 3px solid #0d708e;
+    outline-offset: 3px;
+}
+
+.aisle {
+    grid-column: 1 / -1;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9eb0bc;
+    font-size: 12px;
+    letter-spacing: 3px;
+    border-top: 1px dashed #d7e2e9;
+    border-bottom: 1px dashed #d7e2e9;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 22px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    color: #536878;
+}
+
+.legend-color {
+    width: 21px;
+    height: 21px;
+    border-radius: 6px;
+}
+
+.legend-free {
+    background: #def7eb;
+    border: 1px solid #19aa79;
+}
+
+.legend-selected {
+    background: #087f82;
+}
+
+.legend-booked {
+    background: #ffe5e5;
+    border: 1px solid #ff7070;
+}
+
+.seat-details {
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 16px;
+    background: #eff9fa;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.detail-label {
+    color: #698293;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.detail-value {
+    font-weight: 800;
+    font-size: 19px;
+}
+
+.summary-panel h2 {
+    margin: 0 0 25px;
+    font-size: 21px;
+}
+
+.route-point {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.route-dot {
+    width: 13px;
+    height: 13px;
+    background: #087f82;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.route-point strong {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.route-point small {
+    color: #7b8c9c;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0;
+    color: #63788b;
+}
+
+.summary-line strong {
+    color: #102b45;
+    text-align: right;
+}
+
+.summary-divider {
+    border: none;
+    border-top: 1px solid #e4ebf1;
+    margin: 25px 0;
+}
+
+.total-price {
+    font-size: 30px;
+    font-weight: 800;
+    color: #102b45;
+    margin: 12px 0 24px;
+}
+
+.continue-btn {
+    width: 100%;
+    padding: 17px;
+    background: #087f82;
+    border: none;
+    border-radius: 13px;
+    color: white;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.continue-btn:hover:not(:disabled) {
+    background: #06696c;
+}
+
+.continue-btn:disabled {
+    background: #b6c8d0;
+    cursor: not-allowed;
+}
+
+.summary-note {
+    text-align: center;
+    font-size: 12px;
+    color: #8798a5;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+@media (max-width: 1050px) {
+    .booking-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .seat-page {
+        padding: 0 12px;
+    }
+
+    .train-info {
+        padding: 18px;
+    }
+
+    .train-icon {
+        display: none;
+    }
+
+    .main-panel,
+    .summary-panel {
+        padding: 17px;
+    }
+
+    .seat-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+        <a href="/#search">
+            {{ tr('Пойыздарды іздеу') }}
+        </a>
+        <a href="/my-tickets">
+            {{ tr('Менің билеттерім') }}
+        </a>
+        <a href="/notifications">{{ tr('🔔 Хабарландырулар') }}</a>
+    </nav>
+
+    {% include "_language.html" %}
+</header>
+
+<main class="seat-page">
+
+    <div class="steps">
+        <div class="step done">{{ tr('✓ Бағыт және күн') }}</div>
+        <div class="step done">{{ tr('✓ Пойыз таңдау') }}</div>
+        <div class="step current">{{ tr('3 · Орын таңдау') }}</div>
+        <div class="step">{{ tr('4 · Брондау') }}</div>
+    </div>
+
+    <section class="train-info">
+        <div class="train-icon">🚄</div>
+
+        <div>
+            <h1>
+                №{{ train.train_number }}
+                {{ tr(train.departure_city) }}
+                →
+                {{ tr(train.arrival_city) }}
+            </h1>
+
+            <div class="train-meta">
+                <span>📅 {{ train.train_date }}</span>
+                <span>🕒 {{ train.departure_time }}</span>
+                <span>🚆 {{ tr(train.carriage_type) }}</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="booking-layout">
+
+        <section class="main-panel">
+
+            <div class="panel-heading">
+                <h2>{{ tr('🚆 Вагондағы орындар') }}</h2>
+                <span class="available-count" id="availableCount" aria-live="polite">
+                    {{ tr('Бос орындар') }}
+                </span>
+            </div>
+
+            <div class="carriage-scroll">
+                <div class="carriage">
+
+                    <div class="carriage-inner">
+
+                        <div class="carriage-service">
+                            🚪
+                            <span class="service-label">
+                                {{ tr('Вагонға кіреберіс') }}
+                            </span>
+                        </div>
+
+                        <div class="seat-area">
+
+                            <div class="windows">
+                                <span class="window"></span>
+                                <span class="window"></span>
+                                <span class="window"></span>
+                                <span class="window"></span>
+                                <span class="window"></span>
+                            </div>
+
+                            <div class="seat-grid" id="seatGrid"></div>
+
+                            <div class="windows bottom">
+                                <span class="window"></span>
+                                <span class="window"></span>
+                                <span class="window"></span>
+                                <span class="window"></span>
+                                <span class="window"></span>
+                            </div>
+
+                        </div>
+
+                        <div class="carriage-service">
+                            🚻
+                            <span class="service-label">
+                                {{ tr('Дәретхана') }}
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-color legend-free"></span>
+                    {{ tr('Бос орын') }}
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color legend-selected"></span>
+                    {{ tr('Таңдалған орын') }}
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color legend-booked"></span>
+                    {{ tr('Брондалған орын') }}
+                </div>
+            </div>
+
+            <div class="seat-details">
+
+                <div>
+                    <div class="detail-label">{{ tr('Таңдалған орын') }}</div>
+                    <div class="detail-value" id="selectedSeatText" aria-live="polite">
+                        —
+                    </div>
+                </div>
+
+                <div>
+                    <div class="detail-label">{{ tr('Вагон түрі') }}</div>
+                    <div class="detail-value">
+                        {{ tr(train.carriage_type) }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="detail-label">{{ tr('Билет бағасы') }}</div>
+                    <div class="detail-value">
+                        {{ train.price }} ₸
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <aside class="summary-panel">
+
+            <h2>{{ tr('🎫 Брондау мәліметі') }}</h2>
+
+            <div class="route-point">
+                <span class="route-dot"></span>
+                <div>
+                    <strong>{{ tr(train.departure_city) }}</strong>
+                    <small>
+                        {{ train.train_date }},
+                        {{ train.departure_time }}
+                    </small>
+                </div>
+            </div>
+
+            <div class="route-point">
+                <span class="route-dot"></span>
+                <div>
+                    <strong>{{ tr(train.arrival_city) }}</strong>
+                    <small>
+                        {{ tr('Келу уақыты:') }}
+                        {{ train.arrival_time }}
+                    </small>
+                </div>
+            </div>
+
+            <hr class="summary-divider">
+
+            <div class="summary-line">
+                <span>{{ tr('Пойыз') }}</span>
+                <strong>№{{ train.train_number }}</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>{{ tr('Вагон түрі') }}</span>
+                <strong>{{ tr(train.carriage_type) }}</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>{{ tr('Орын') }}</span>
+                <strong id="summarySeat">{{ tr('Таңдалмаған') }}</strong>
+            </div>
+
+            <hr class="summary-divider">
+
+            <div>{{ tr('Жалпы баға:') }}</div>
+
+            <div class="total-price">
+                {{ train.price * passengers }} ₸
+            </div>
+
+            <button
+                type="button"
+                class="continue-btn"
+                id="continueBtn"
+                disabled>
+                {{ tr('Брондауды жалғастыру →') }}
+            </button>
+
+            <p class="summary-note">
+                {{ tr('Жалғастыру үшін вагон схемасынан бос орынды таңдаңыз.') }}
+            </p>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<script>
+const trainId = {{ train.id | tojson }};
+const totalSeats = {{ train.available_seats | tojson }};
+const bookedSeats = {{ booked_seats | tojson }};
+
+const bookedSet = new Set(
+    bookedSeats.map(Number)
+);
+
+const seatGrid = document.getElementById("seatGrid");
+const continueBtn = document.getElementById("continueBtn");
+const selectedSeatText = document.getElementById("selectedSeatText");
+const summarySeat = document.getElementById("summarySeat");
+const availableCount = document.getElementById("availableCount");
+
+const selected = new Set();
+const passengers = {{ passengers | tojson }};
+
+const freeCount = Array.from(
+    { length: totalSeats },
+    (_, i) => i + 1
+).filter(number => !bookedSet.has(number)).length;
+
+availableCount.textContent = freeCount + " " + {{ tr("бос орын") | tojson }};
+
+function chooseSeat(number, button) {
+    if (selected.has(number)) selected.delete(number);
+    else if (selected.size < passengers) selected.add(number);
+    button.classList.toggle("selected", selected.has(number));
+    button.setAttribute("aria-pressed", String(selected.has(number)));
+    const label = [...selected].map(seat => "№" + seat).join(", ") || "—";
+    selectedSeatText.textContent = label + " (" + selected.size + "/" + passengers + ")";
+    summarySeat.textContent = label;
+    continueBtn.disabled = selected.size !== passengers;
+}
+
+function createSeat(number) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "seat-button";
+    button.textContent = number;
+    button.setAttribute("aria-label", {{ tr("Орын №") | tojson }} + number);
+    button.setAttribute("aria-pressed", "false");
+
+    if (bookedSet.has(number)) {
+        button.classList.add("booked");
+        button.disabled = true;
+        button.title = {{ tr("Бұл орын брондалған") | tojson }};
+    } else {
+        button.title = {{ tr("Орын №") | tojson }} + number;
+        button.addEventListener("click", () => {
+            chooseSeat(number, button);
+        });
+    }
+
+    seatGrid.appendChild(button);
+}
+
+function createAisle() {
+    const aisle = document.createElement("div");
+    aisle.className = "aisle";
+    aisle.textContent = {{ tr("ДӘЛІЗ") | tojson }};
+    seatGrid.appendChild(aisle);
+}
+
+/*
+  4 қатар:
+  1-қатар: 1, 5, 9, 13, 17
+  2-қатар: 2, 6, 10, 14, 18
+
+  Ортасында дәліз.
+
+  3-қатар: 3, 7, 11, 15, 19
+  4-қатар: 4, 8, 12, 16, 20
+*/
+
+const columns = Math.ceil(totalSeats / 4);
+
+seatGrid.style.setProperty(
+    "--seat-columns",
+    columns
+);
+
+for (let row = 0; row < 4; row++) {
+
+    if (row === 2) {
+        createAisle();
+    }
+
+    for (let col = 0; col < columns; col++) {
+        const number = col * 4 + row + 1;
+
+        if (number <= totalSeats) {
+            createSeat(number);
+        } else {
+            const empty = document.createElement("div");
+            seatGrid.appendChild(empty);
+        }
+    }
+}
+
+continueBtn.addEventListener("click", () => {
+    if (selected.size !== passengers) {
+        return;
+    }
+
+    const query = new URLSearchParams({
+        seat: [...selected].join(","),
+        outbound: {{ outbound | tojson }},
+        return_date: {{ return_date | tojson }}
+    });
+    window.location.href = "/booking/" + trainId + "?" + query;
+});
+</script>
+
+</body>
+</html>

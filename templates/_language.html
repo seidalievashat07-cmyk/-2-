@@ -1,0 +1,5 @@
+<form class="language" action="/language" method="post" aria-label="Қазақша / Русский">
+    <input type="hidden" name="next_page" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+    <button name="lang" value="kk" type="submit" lang="kk" aria-pressed="{{ 'true' if lang == 'kk' else 'false' }}">ҚАЗ</button>
+    <button name="lang" value="ru" type="submit" lang="ru" aria-pressed="{{ 'true' if lang == 'ru' else 'false' }}">РУС</button>
+</form>

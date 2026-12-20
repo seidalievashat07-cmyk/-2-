@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ tr('Railway Pro | Пайдаланушылар') }}</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172b4d;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    padding: 30px 20px;
+    background: #10243a;
+    color: white;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 45px;
+}
+
+.logo span {
+    color: #31d0c0;
+}
+
+.sidebar a {
+    display: block;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #c8d4e2;
+    transition: 0.25s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #1d4354;
+    color: #51e5d3;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 35px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.subtitle {
+    color: #8290a3;
+    margin-top: 8px;
+}
+
+.admin-badge {
+    background: white;
+    border-radius: 30px;
+    padding: 12px 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #10243a0a;
+}
+
+.card-label {
+    color: #8290a3;
+    font-size: 14px;
+}
+
+.card-number {
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #10243a0a;
+}
+
+.panel h2 {
+    margin-top: 0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #f4f7fb;
+    text-align: left;
+    color: #8290a3;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 16px;
+    border-bottom: 1px solid #edf0f4;
+    white-space: nowrap;
+}
+
+.role {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.role-admin {
+    background: #e1f7f4;
+    color: #078b80;
+}
+
+.role-user {
+    background: #edf2f8;
+    color: #536b82;
+}
+
+.empty {
+    padding: 30px;
+    text-align: center;
+    color: #8290a3;
+}
+
+@media (max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+    <script src="/static/js/notifications.js" defer></script>
+</head>
+
+<body>
+{% include "_language.html" %}
+
+<aside class="sidebar">
+    <div class="logo">🚆 Railway <span>Pro</span></div>
+
+    <a href="/admin">{{ tr('📊 Басқару панелі') }}</a>
+    <a href="/admin/trains">{{ tr('🚆 Пойыздар') }}</a>
+    <a href="/admin/bookings">{{ tr('🎫 Брондаулар') }}</a>
+    <a href="/admin/users" class="active">
+        {{ tr('👥 Пайдаланушылар') }}
+    </a>
+    <a href="/">{{ tr('🏠 Басты бет') }}</a>
+</aside>
+
+<main class="main">
+
+    <div class="header">
+        <div>
+            <h1>{{ tr('👥 Пайдаланушылар') }}</h1>
+            <p class="subtitle">
+                {{ tr('Railway Pro жүйесінде тіркелген аккаунттар') }}
+            </p>
+        </div>
+
+        <div class="admin-badge">
+            👤 {{ user.full_name }}
+        </div>
+    </div>
+
+    <section class="cards">
+
+        <div class="card">
+            <div class="card-label">{{ tr('Барлық пайдаланушылар') }}</div>
+            <div class="card-number">{{ total_users }}</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">{{ tr('Әкімшілер') }}</div>
+            <div class="card-number">{{ total_admins }}</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">{{ tr('Жолаушылар') }}</div>
+            <div class="card-number">{{ total_passengers }}</div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>{{ tr('Тіркелген аккаунттар') }}</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>{{ tr('Аты-жөні') }}</th>
+                        <th>Email</th>
+                        <th>{{ tr('Телефон') }}</th>
+                        <th>{{ tr('Рөлі') }}</th>
+                        <th>{{ tr('Билеттер саны') }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for account in users %}
+                    <tr>
+                        <td>#{{ account.id }}</td>
+                        <td>{{ account.full_name }}</td>
+                        <td>{{ account.email }}</td>
+                        <td>{{ account.phone }}</td>
+
+                        <td>
+                            {% if account.role == "admin" %}
+                            <span class="role role-admin">
+                                {{ tr('Әкімші') }}
+                            </span>
+                            {% else %}
+                            <span class="role role-user">
+                                {{ tr('Жолаушы') }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ account.ticket_count }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">
+                            {{ tr('Пайдаланушылар табылмады') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

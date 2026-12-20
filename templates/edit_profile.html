@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ tr('Railway Pro — Профильді өзгерту') }}</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/notifications.js" defer></script>
+
+    <style>
+        .edit-page {
+            min-height: 100vh;
+            background: #f2f7fa;
+            padding: 60px 20px;
+        }
+
+        .edit-card {
+            max-width: 550px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.07);
+        }
+
+        .edit-card h1 {
+            color: #102c43;
+            margin-bottom: 10px;
+        }
+
+        .edit-description {
+            color: #78909c;
+            margin-bottom: 30px;
+        }
+
+        .edit-field {
+            margin-bottom: 22px;
+        }
+
+        .edit-field label {
+            display: block;
+            color: #102c43;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .edit-field input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d7e4eb;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .edit-field input:focus {
+            outline: 2px solid #087f82;
+            outline-offset: 1px;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .edit-save,
+        .edit-cancel {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            font: inherit;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .edit-save {
+            background: #087f82;
+            color: white;
+            border: none;
+        }
+
+        .edit-save:hover {
+            background: #00696c;
+        }
+
+        .edit-cancel {
+            background: #e8eef2;
+            color: #102c43;
+            border: none;
+        }
+
+        @media (max-width: 550px) {
+            .edit-card {
+                padding: 25px;
+            }
+
+            .edit-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">🚆 Railway Pro</div>
+
+    <nav>
+        <a href="/">{{ tr('Басты бет') }}</a>
+        <a href="/profile">{{ tr('Жеке кабинет') }}</a>
+        <a href="/my-tickets">
+            {{ tr('Менің билеттерім') }}
+        </a>
+    </nav>
+
+    {% include "_language.html" %}
+</header>
+
+<main class="edit-page">
+    <section class="edit-card">
+
+        <h1>{{ tr('Профильді өзгерту') }}</h1>
+
+        <p class="edit-description">
+            {{ tr('Жеке мәліметтеріңізді жаңартыңыз.') }}
+        </p>
+
+        <form action="/profile/edit" method="post">
+
+            <div class="edit-field">
+                <label for="full_name">{{ tr('Аты-жөні') }}</label>
+
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    value="{{ user.full_name }}"
+                    minlength="3"
+                    maxlength="120"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="edit-field">
+                <label for="email">Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ user.email }}"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="edit-field">
+                <label for="phone">{{ tr('Телефон нөмірі') }}</label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value="{{ user.phone }}"
+                    autocomplete="tel"
+                    required
+                >
+            </div>
+
+            <div class="edit-actions">
+                <a href="/profile" class="edit-cancel">
+                    {{ tr('Болдырмау') }}
+                </a>
+
+                <button type="submit" class="edit-save">
+                    {{ tr('Өзгерістерді сақтау') }}
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+</main>
+
+</body>
+</html>

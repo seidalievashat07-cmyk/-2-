@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railway Pro — {{ tr("Тест төлемі") }}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/script.js" defer></script>
+</head>
+<body>
+<header class="navbar"><a class="logo" href="/">Railway Pro</a>{% include "_language.html" %}</header>
+<main class="booking-page"><section class="booking-card">
+<h1>{{ tr("Тест төлемі") }}</h1>
+<p>{{ tr("DEMO/TEST · Тек тест карталары қолданылады. Ақша алынбайды.") }}</p>
+<p>{{ tr("Тапсырыс сомасы") }} <strong>{{ amount }} ₸</strong></p>
+{% if paid %}
+    <p role="status">{{ tr("DEMO · Төленді") }}</p>
+{% elif payable %}
+    <p>{{ tr("Орындар 15 минутқа сақталады.") }}</p>
+    {% if attempts %}<p role="alert">{{ tr("DEMO · Төлем өтпеді") }}</p>{% endif %}
+    <form method="post" data-submit-once="{{ tr('Өңделуде…') }}">
+        <div class="booking-field"><label for="card">{{ tr("Тест картасы") }}</label>
+            <select id="card" name="card">
+                <option value="demo-approved">{{ tr("Төлемді растау картасы") }}</option>
+                <option value="demo-declined">{{ tr("Төлемді қабылдамау картасы") }}</option>
+            </select>
+        </div>
+        <button class="booking-submit">{{ tr("Тест төлемін жасау") }}</button>
+    </form>
+{% else %}
+    <p>{{ tr("Тапсырыс жабылған") }}</p>
+{% endif %}
+<h2>{{ tr("Төлем тарихы") }}</h2>
+{% for attempt in attempts %}
+    <p>{{ attempt.created_at }} UTC · {{ attempt.amount }} ₸ · {{ tr("DEMO · Төленді" if attempt.status == "succeeded" else "DEMO · Төлем өтпеді") }}</p>
+{% else %}
+    <p>{{ tr("Төлем әрекеттері әлі жоқ") }}</p>
+{% endfor %}
+{% for row in rows %}
+    <a class="ticket-home" href="/ticket/{{ row.id }}">{{ tr("Билет") }} №{{ row.id }}</a>
+{% endfor %}
+</section></main>
+</body></html>

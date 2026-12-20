@@ -1,0 +1,8 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+Jinja2==3.1.6
+python-multipart==0.0.34
+qrcode[pil]==8.2
+argon2-cffi==25.1.0
+
+
